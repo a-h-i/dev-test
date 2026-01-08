@@ -160,12 +160,12 @@ But we expect you to **search before you ask**—that’s how we operate.
     - Checklist of bonus features (if any)
     - Notes, assumptions, or anything else you want us to know
 
-#### **This test is designed to be completed within 5 days.**
+#### **This test is designed to be completed within 3 days.**
 
 We care about **speed** as much as **quality**, and we actively compare both across candidates.
 
 
-### ⌛️ Current fastest completion: **4 days, 7 hours**
+### ⌛️ Current fastest completion: **2 days, 17 hours**
 
 
 ---
