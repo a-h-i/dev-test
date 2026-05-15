@@ -1,0 +1,70 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum RequestStatus {
+  PENDING
+  IN_PROGRESS
+  BLOCKED
+  DONE
+  CANCELLED
+}
+
+enum RequestCategory {
+  BUG
+  FEATURE
+  QUESTION
+  OTHER
+}
+
+model Request {
+  id               String          @id @default(cuid())
+  orgId            String
+  submittedById    String
+  title            String
+  description      String          @db.Text
+  category         RequestCategory
+  status           RequestStatus   @default(PENDING)
+  linearIssueId    String?         @unique
+  linearIdentifier String?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  statusEvents     StatusEvent[]
+
+  @@index([orgId, createdAt])
+  @@index([orgId, status])
+  @@index([linearIssueId])
+}
+
+enum StatusEventSource {
+  linear_webhook
+  manual
+  system
+}
+
+model StatusEvent {
+  id          String            @id @default(cuid())
+  requestId   String
+  request     Request           @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  fromStatus  RequestStatus?
+  toStatus    RequestStatus
+  source      StatusEventSource
+  actorUserId String?
+  createdAt   DateTime          @default(now())
+
+  @@index([requestId, createdAt])
+}
+
+model OrgLinearConfig {
+  orgId               String   @id
+  linearApiKey        String
+  linearTeamId        String
+  linearWebhookSecret String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}

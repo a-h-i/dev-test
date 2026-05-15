@@ -13,22 +13,22 @@
 ## Phase Index
 
 | # | Phase | Status |
-|---|---|---|
-| 1 | [Bootstrap & Foundation](phases/phase-01-bootstrap.md) | - [ ] |
-| 2 | [Database Schema & Prisma](phases/phase-02-database.md) | - [ ] |
-| 3 | [Clerk Auth & Proxy](phases/phase-03-clerk-auth.md) | - [ ] |
-| 4 | [App Shell & Layouts](phases/phase-04-app-shell.md) | - [ ] |
-| 5 | [Request List Page (Static)](phases/phase-05-request-list.md) | - [ ] |
-| 6 | [Request Submission](phases/phase-06-request-submission.md) | - [ ] |
-| 7 | [Linear Integration](phases/phase-07-linear.md) | - [ ] |
-| 7a | [Linear Settings Page](phases/phase-07a-linear-settings.md) | - [ ] |
-| 8 | [Linear Webhook Handler](phases/phase-08-linear-webhook.md) | - [ ] |
-| 9 | [Pusher Real-time](phases/phase-09-pusher-realtime.md) | - [ ] |
-| 10 | [Admin Dashboard](phases/phase-10-admin-dashboard.md) | - [ ] |
-| 11 | [UI Polish & Figma Match](phases/phase-11-ui-polish.md) | - [ ] |
-| 12 | [Playwright E2E Tests](phases/phase-12-playwright-e2e.md) | - [ ] |
-| 13 | [Docker & GitHub Actions CI](phases/phase-13-docker-and-ci.md) | - [ ] |
-| 14 | [Vercel Deploy](phases/phase-14-deploy.md) | - [ ] |
+|---|---|--------|
+| 1 | [Bootstrap & Foundation](phases/phase-01-bootstrap.md) | - [x]  |
+| 2 | [Database Schema & Prisma](phases/phase-02-database.md) | - [x]  |
+| 3 | [Clerk Auth & Proxy](phases/phase-03-clerk-auth.md) | - [ ]  |
+| 4 | [App Shell & Layouts](phases/phase-04-app-shell.md) | - [ ]  |
+| 5 | [Request List Page (Static)](phases/phase-05-request-list.md) | - [ ]  |
+| 6 | [Request Submission](phases/phase-06-request-submission.md) | - [ ]  |
+| 7 | [Linear Integration](phases/phase-07-linear.md) | - [ ]  |
+| 7a | [Linear Settings Page](phases/phase-07a-linear-settings.md) | - [ ]  |
+| 8 | [Linear Webhook Handler](phases/phase-08-linear-webhook.md) | - [ ]  |
+| 9 | [Pusher Real-time](phases/phase-09-pusher-realtime.md) | - [ ]  |
+| 10 | [Admin Dashboard](phases/phase-10-admin-dashboard.md) | - [ ]  |
+| 11 | [UI Polish & Figma Match](phases/phase-11-ui-polish.md) | - [ ]  |
+| 12 | [Playwright E2E Tests](phases/phase-12-playwright-e2e.md) | - [ ]  |
+| 13 | [Docker & GitHub Actions CI](phases/phase-13-docker-and-ci.md) | - [ ]  |
+| 14 | [Vercel Deploy](phases/phase-14-deploy.md) | - [ ]  |
 
 ---
 

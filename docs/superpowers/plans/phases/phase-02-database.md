@@ -1,6 +1,6 @@
 # Phase 2: Database Schema & Prisma Setup
 
-> **Status:** - [ ] Complete
+> **Status:** - [x] Complete
 
 **Goal:** Define the Prisma schema, run the first migration, create the tenant-scoped query helper (`tenant.ts`), write the seed file, and confirm the database is reachable.
 
@@ -26,13 +26,13 @@
 
 ## Steps
 
-- [ ] **1. Initialise Prisma**
+- [x] **1. Initialise Prisma**
   ```bash
   pnpm prisma init --datasource-provider postgresql
   ```
   This creates `prisma/schema.prisma` and adds `DATABASE_URL` to `.env` (we use `.env.local` instead — delete the generated `.env` if created).
 
-- [ ] **2. Write `prisma/schema.prisma`**
+- [x] **2. Write `prisma/schema.prisma`**
   ```prisma
   generator client {
     provider = "prisma-client-js"
@@ -106,18 +106,18 @@
   }
   ```
 
-- [ ] **3. Run the first migration**
+- [x] **3. Run the first migration**
   ```bash
   pnpm prisma migrate dev --name init
   ```
   Expected output: `✔ Generated Prisma Client` and a new `prisma/migrations/` directory.
 
-- [ ] **4. Generate the Prisma client**
+- [x] **4. Generate the Prisma client**
   ```bash
   pnpm prisma generate
   ```
 
-- [ ] **5. Write `src/lib/db.ts`** (singleton pattern — prevents connection pool exhaustion on hot reload)
+- [x] **5. Write `src/lib/db.ts`** (singleton pattern — prevents connection pool exhaustion on hot reload)
   ```ts
   import { PrismaClient } from "@prisma/client";
 
@@ -136,7 +136,7 @@
   }
   ```
 
-- [ ] **6. Write `src/lib/tenant.ts`** (all tenant-scoped DB operations live here — never call `prisma.request.*` directly outside this file)
+- [x] **6. Write `src/lib/tenant.ts`** (all tenant-scoped DB operations live here — never call `prisma.request.*` directly outside this file)
   ```ts
   import { prisma } from "./db";
   import { Prisma, RequestStatus, StatusEventSource } from "@prisma/client";
@@ -201,7 +201,7 @@
   });
   ```
 
-- [ ] **7. Write `src/lib/admin.ts`** (cross-tenant reads — only callable from super-admin paths)
+- [x] **7. Write `src/lib/admin.ts`** (cross-tenant reads — only callable from super-admin paths)
   ```ts
   import { prisma } from "./db";
   import { StatusEventSource } from "@prisma/client";
@@ -251,7 +251,7 @@
   };
   ```
 
-- [ ] **8. Write `src/lib/linear-status.ts`**
+- [x] **8. Write `src/lib/linear-status.ts`**
   ```ts
   import { RequestStatus } from "@prisma/client";
 
@@ -273,7 +273,7 @@
   }
   ```
 
-- [ ] **9. Write `src/lib/org-linear-config.ts`** (helpers for reading/writing per-org Linear config)
+- [x] **9. Write `src/lib/org-linear-config.ts`** (helpers for reading/writing per-org Linear config)
   ```ts
   import { prisma } from "./db";
 
@@ -314,7 +314,7 @@
   }
   ```
 
-- [ ] **10. Write `prisma/seed.ts`**
+- [x] **10. Write `prisma/seed.ts`**
   ```ts
   import { PrismaClient, RequestStatus, RequestCategory } from "@prisma/client";
   const prisma = new PrismaClient();
@@ -368,7 +368,7 @@
     .finally(() => prisma.$disconnect());
   ```
 
-- [ ] **11. Add seed script to `package.json`**
+- [x] **11. Add seed script to `package.json`**
   Add the `"prisma"` key alongside `"scripts"`:
   ```json
   {
@@ -378,20 +378,20 @@
   }
   ```
 
-- [ ] **12. Run the seed**
+- [x] **12. Run the seed**
   ```bash
   pnpm prisma db seed
   ```
   Expected: `✓ seed complete`
 
-- [ ] **13. Inspect the DB to confirm rows exist**
+- [x] **13. Inspect the DB to confirm rows exist**
   ```bash
   pnpm prisma studio
   ```
   Open `http://localhost:5555`, verify 3 rows in `Request` table (2 Acme, 1 Globex).
   Close Prisma Studio (`Ctrl+C`).
 
-- [ ] **14. Update `package.json` build script for production migrations**
+- [x] **14. Update `package.json` build script for production migrations**
   ```json
   {
     "scripts": {
@@ -400,7 +400,7 @@
   }
   ```
 
-- [ ] **15. Commit**
+- [x] **15. Commit**
   ```bash
   git add prisma/ src/lib/db.ts src/lib/tenant.ts src/lib/admin.ts \
           src/lib/linear-status.ts src/lib/org-linear-config.ts package.json
@@ -414,4 +414,4 @@ No E2E tests yet. The DB is the foundation for later tenant-isolation tests.
 
 ---
 
-- [ ] **Phase 2 complete** ✓
+- [x] **Phase 2 complete** ✓

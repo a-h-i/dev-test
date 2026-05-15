@@ -1,5 +1,21 @@
 # Request Hub — Build Conventions
 
+## Local Database
+
+PostgreSQL is managed by Docker Compose. Before running any command that requires the database (migrations, seeds, `pnpm dev`), start the DB:
+
+```bash
+docker compose -f docker/docker-compose.yml up -d postgres
+```
+
+Wait for the health check to pass (`healthy` status) before running Prisma commands. To stop:
+
+```bash
+docker compose -f docker/docker-compose.yml down
+```
+
+Data persists in the `docker_postgres-data` Docker volume between restarts. To wipe and reset: `docker compose -f docker/docker-compose.yml down --volumes`.
+
 Before any other work in this project, invoke the `request-hub-architecture` skill to load the project's architecture, lifecycle, role model, environment variables, and the index of the other skills available in this repo. This is required at the start of every session, even for what appear to be small tasks — most "small" tasks here touch tenant isolation or the request lifecycle.
 
 After loading `request-hub-architecture`, consult its skill index to decide which other skills to load for the specific task at hand. Examples:

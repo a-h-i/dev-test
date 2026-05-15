@@ -37,3 +37,7 @@ Dev Test - Design
 Ladd-Co-Backend-Technical-Task.pdf
 
 .idea
+/src/generated/prisma
+
+# Docker secrets
+/docker/.env
