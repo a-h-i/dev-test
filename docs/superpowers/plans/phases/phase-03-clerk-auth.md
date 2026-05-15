@@ -1,6 +1,6 @@
 # Phase 3: Clerk Auth & Proxy
 
-> **Status:** - [ ] Complete
+> **Status:** - [x] Complete
 
 **Goal:** Wire Clerk into the Next.js app, write the auth helper layer (`requireUser`, `requireOrg`, `requireSuperAdmin`), protect all non-public routes via `proxy.ts`, and create the sign-in/sign-up/select-org pages.
 
@@ -10,16 +10,16 @@
 
 ## Clerk Dashboard Setup (one-time manual steps)
 
-- [ ] **A. Create a Clerk application**
+- [x] **A. Create a Clerk application**
   - Dashboard → "Create application" → enable **Email + Password** sign-in.
   - Organizations → Settings → **Enable organizations**.
   - Confirm `org:admin` and `org:member` roles exist (Clerk defaults).
 
-- [ ] **B. Create two test organizations**
+- [x] **B. Create two test organizations**
   - "Acme Inc." — copy its **Organization ID** (`org_...`) into `SEED_ACME_ORG_ID` in `.env.local`.
   - "Globex Corp." — copy its ID into `SEED_GLOBEX_ORG_ID`.
 
-- [ ] **C. Create three test users**
+- [x] **C. Create three test users**
   | Email | Org membership | Notes |
   |---|---|---|
   | `member@acme.example.com` | Acme — `org:member` | Standard tenant user |
@@ -28,7 +28,7 @@
 
   Copy `member@acme.example.com`'s **User ID** into `SEED_ACME_USER_ID`, and create a matching Globex user for `SEED_GLOBEX_USER_ID`.
 
-- [ ] **D. Copy Clerk keys into `.env.local`**
+- [x] **D. Copy Clerk keys into `.env.local`**
   ```bash
   NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_...
   CLERK_SECRET_KEY=sk_test_...
@@ -54,7 +54,7 @@
 
 ## Steps
 
-- [ ] **1. Write `src/proxy.ts`** (Next.js 16 — replaces `middleware.ts`)
+- [x] **1. Write `src/proxy.ts`** (Next.js 16 — replaces `middleware.ts`)
   ```ts
   import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 
@@ -81,7 +81,7 @@
   };
   ```
 
-- [ ] **2. Write `src/lib/auth.ts`**
+- [x] **2. Write `src/lib/auth.ts`**
   ```ts
   import { auth, clerkClient } from "@clerk/nextjs/server";
   import { redirect } from "next/navigation";
@@ -133,7 +133,7 @@
   }
   ```
 
-- [ ] **3. Write `src/lib/impersonation.ts`**
+- [x] **3. Write `src/lib/impersonation.ts`**
   ```ts
   import { cookies } from "next/headers";
   import { requireSuperAdmin } from "./auth";
@@ -163,7 +163,7 @@
   }
   ```
 
-- [ ] **4. Update `src/app/layout.tsx`** (add ClerkProvider and Sonner Toaster)
+- [x] **4. Update `src/app/layout.tsx`** (add ClerkProvider and Sonner Toaster)
   ```tsx
   import type { Metadata } from "next";
   import { ClerkProvider } from "@clerk/nextjs";
@@ -193,7 +193,7 @@
   }
   ```
 
-- [ ] **5. Write `src/app/page.tsx`** (root redirect)
+- [x] **5. Write `src/app/page.tsx`** (root redirect)
   ```tsx
   import { redirect } from "next/navigation";
   import { auth } from "@clerk/nextjs/server";
@@ -207,7 +207,7 @@
   }
   ```
 
-- [ ] **6. Write `src/app/sign-in/[[...sign-in]]/page.tsx`**
+- [x] **6. Write `src/app/sign-in/[[...sign-in]]/page.tsx`**
   ```tsx
   import { SignIn } from "@clerk/nextjs";
 
@@ -220,7 +220,7 @@
   }
   ```
 
-- [ ] **7. Write `src/app/sign-up/[[...sign-up]]/page.tsx`**
+- [x] **7. Write `src/app/sign-up/[[...sign-up]]/page.tsx`**
   ```tsx
   import { SignUp } from "@clerk/nextjs";
 
@@ -233,7 +233,7 @@
   }
   ```
 
-- [ ] **8. Write `src/app/select-org/page.tsx`**
+- [x] **8. Write `src/app/select-org/page.tsx`**
   ```tsx
   import { OrganizationList } from "@clerk/nextjs";
 
@@ -249,7 +249,7 @@
   }
   ```
 
-- [ ] **9. Write `scripts/set-super-admin.ts`** (one-off helper to set the flag programmatically)
+- [x] **9. Write `scripts/set-super-admin.ts`** (one-off helper to set the flag programmatically)
   ```ts
   import { clerkClient } from "@clerk/nextjs/server";
 
@@ -272,7 +272,7 @@
   ```
   Run with: `pnpm tsx scripts/set-super-admin.ts super@laddco.test`
 
-- [ ] **10. Verify sign-in works end-to-end**
+- [x] **10. Verify sign-in works end-to-end**
   ```bash
   pnpm dev
   ```
@@ -280,7 +280,7 @@
   - Sign in as `member@acme.test` — should redirect to `/requests` (404 for now, that's fine).
   - Visit `/admin` — should redirect to `/sign-in` (unauthenticated) or show 403 (authenticated non-super).
 
-- [ ] **11. Commit**
+- [x] **11. Commit**
   ```bash
   git add src/proxy.ts src/lib/auth.ts src/lib/impersonation.ts \
           src/app/layout.tsx src/app/page.tsx \
@@ -296,4 +296,4 @@ Auth tests come in Phase 12. At this phase, verify manually that the redirect ch
 
 ---
 
-- [ ] **Phase 3 complete** ✓
+- [x] **Phase 3 complete** ✓
