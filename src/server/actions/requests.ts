@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { RequestStatus, StatusEventSource } from "@/generated/prisma/client";
 import { requireOrg } from "@/lib/auth";
 import { tenantRequests } from "@/lib/tenant";
+import { createLinearIssue } from "@/lib/linear";
 
 const SubmitSchema = z.object({
   title:       z.string().min(3, "Title must be at least 3 characters").max(200),
@@ -37,6 +38,7 @@ export async function submitRequest(
 
   const { userId, orgId } = await requireOrg();
 
+  // 1. Persist locally first — source of truth.
   const created = await tenantRequests(orgId).create({
     submittedById: userId,
     title:         parsed.data.title,
@@ -44,7 +46,22 @@ export async function submitRequest(
     category:      parsed.data.category,
   });
 
-  // Linear + Pusher wired in Phases 7 and 9.
+  // 2. Mirror to Linear. Returns null if org has no Linear config (silently skipped).
+  try {
+    const linearMeta = await createLinearIssue(orgId, {
+      title:       parsed.data.title,
+      description: parsed.data.description,
+      category:    parsed.data.category,
+    });
+    if (linearMeta) {
+      await tenantRequests(orgId).updateLinearLinkage(created.id, linearMeta);
+    }
+  } catch (err) {
+    // Actual SDK / network error — log, don't fail the user's submission.
+    console.error("[submitRequest] Linear createIssue failed:", err);
+  }
+
+  // Pusher trigger added in Phase 9.
 
   revalidatePath("/requests");
   return { status: "success", id: created.id };
@@ -58,5 +75,6 @@ export async function updateRequestStatus(
   await tenantRequests(orgId).updateStatus(
     requestId, toStatus, StatusEventSource.manual, userId,
   );
+  // Pusher trigger added in Phase 9.
   revalidatePath("/requests");
 }

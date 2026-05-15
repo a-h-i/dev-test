@@ -19,7 +19,7 @@
 
 ## Steps
 
-- [ ] **1. Write `src/lib/linear.ts`**
+- [x] **1. Write `src/lib/linear.ts`**
   ```ts
   import { LinearClient } from "@linear/sdk";
   import { getOrgLinearConfig } from "./org-linear-config";

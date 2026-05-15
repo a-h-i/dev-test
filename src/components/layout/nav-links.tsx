@@ -9,6 +9,7 @@ import {
   Building2,
   BookOpen,
   FileText,
+  Settings,
 } from "lucide-react";
 
 const NAV_LINKS = [
@@ -17,6 +18,7 @@ const NAV_LINKS = [
   { href: "/company", label: "Company", Icon: Building2 },
   { href: "/resources", label: "Resources", Icon: BookOpen },
   { href: "/requests", label: "Requests", Icon: FileText },
+  { href: "/settings", label: "Settings", Icon: Settings },
 ] as const;
 
 export function NavLinks() {
@@ -26,8 +28,8 @@ export function NavLinks() {
     <nav className="hidden md:flex items-center gap-1">
       {NAV_LINKS.map(({ href, label, Icon }) => {
         const isActive =
-          href === "/requests"
-            ? pathname.startsWith("/requests")
+          href === "/requests" || href === "/settings"
+            ? pathname.startsWith(href)
             : pathname === href;
         return (
           <Link

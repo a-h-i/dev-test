@@ -1,6 +1,6 @@
 # Phase 7a: Linear Settings Page
 
-> **Status:** - [ ] Complete
+> **Status:** - [x] Complete
 
 **Goal:** Build the `/settings` page where org admins configure their Linear integration. Step 1: enter API key, load available teams, select a team, save. Step 2: after saving, display the org-specific webhook URL (for registering in Linear) and accept the signing secret.
 
