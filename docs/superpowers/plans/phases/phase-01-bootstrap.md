@@ -20,7 +20,7 @@
 
 ## Steps
 
-- [ ] **1. Scaffold the app**
+- [x] **1. Scaffold the app**
 
   Run from the repo root (the directory already exists, use `.`):
   ```bash
@@ -36,14 +36,14 @@
   ```
   When prompted for project name, accept the default (current directory).
 
-- [ ] **2. Verify dev server starts**
+- [x] **2. Verify dev server starts**
   ```bash
   pnpm dev
   ```
   Expected: compiles successfully, `http://localhost:3000` returns the Next.js default page.
   Stop the server (`Ctrl+C`).
 
-- [ ] **3. Install runtime dependencies**
+- [x] **3. Install runtime dependencies**
   ```bash
   pnpm add \
     @clerk/nextjs \
@@ -55,12 +55,12 @@
     sonner
   ```
 
-- [ ] **4. Install dev dependencies**
+- [x] **4. Install dev dependencies**
   ```bash
   pnpm add -D prisma tsx
   ```
 
-- [ ] **5. Initialise shadcn/ui**
+- [x] **5. Initialise shadcn/ui**
   ```bash
   pnpm dlx shadcn@latest init
   ```
@@ -72,7 +72,7 @@
 
   This creates `components.json` and updates `src/app/globals.css`.
 
-- [ ] **6. Install all required shadcn components in one pass**
+- [x] **6. Install all required shadcn components in one pass**
   ```bash
   pnpm dlx shadcn@latest add \
     button input textarea select label \
@@ -87,7 +87,7 @@
     avatar
   ```
 
-- [ ] **7. Update `globals.css` with Figma design tokens**
+- [x] **7. Update `globals.css` with Figma design tokens**
 
   Replace the generated `src/app/globals.css` entirely:
   ```css
@@ -191,7 +191,7 @@
   }
   ```
 
-- [ ] **8. Update `next.config.ts`**
+- [x] **8. Update `next.config.ts`**
   ```ts
   // next.config.ts
   import type { NextConfig } from "next";
@@ -203,7 +203,7 @@
   export default nextConfig;
   ```
 
-- [ ] **9. Create `.env.example`**
+- [x] **9. Create `.env.example`**
   ```bash
   # Database
   DATABASE_URL="postgresql://postgres:postgres@localhost:5432/requesthub"
@@ -233,18 +233,18 @@
   SEED_GLOBEX_USER_ID=user_REPLACE_GLOBEX
   ```
 
-- [ ] **10. Copy `.env.example` to `.env.local`** (fill in real values later per phase)
+- [x] **10. Copy `.env.example` to `.env.local`** (fill in real values later per phase)
   ```bash
   cp .env.example .env.local
   ```
 
-- [ ] **11. Verify the project compiles clean**
+- [x] **11. Verify the project compiles clean**
   ```bash
   pnpm build
   ```
   Expected: exits 0 with no TypeScript errors.
 
-- [ ] **12. Commit**
+- [x] **12. Commit**
   ```bash
   git add -A
   git commit -m "chore: bootstrap Next.js 16 + shadcn/ui + Tailwind v4 with Figma tokens"

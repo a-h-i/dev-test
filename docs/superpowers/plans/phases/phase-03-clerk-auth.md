@@ -22,11 +22,11 @@
 - [ ] **C. Create three test users**
   | Email | Org membership | Notes |
   |---|---|---|
-  | `member@acme.test` | Acme — `org:member` | Standard tenant user |
-  | `admin@acme.test` | Acme — `org:admin` | Can do manual status updates |
-  | `super@laddco.test` | None required | Set `publicMetadata.super_admin = true` via Dashboard → Users → Metadata |
+  | `member@acme.example.com` | Acme — `org:member` | Standard tenant user |
+  | `admin@acme.example.com` | Acme — `org:admin` | Can do manual status updates |
+  | `super@laddco.example.com` | None required | Set `publicMetadata.super_admin = true` via Dashboard → Users → Metadata |
 
-  Copy `member@acme.test`'s **User ID** into `SEED_ACME_USER_ID`, and create a matching Globex user for `SEED_GLOBEX_USER_ID`.
+  Copy `member@acme.example.com`'s **User ID** into `SEED_ACME_USER_ID`, and create a matching Globex user for `SEED_GLOBEX_USER_ID`.
 
 - [ ] **D. Copy Clerk keys into `.env.local`**
   ```bash
