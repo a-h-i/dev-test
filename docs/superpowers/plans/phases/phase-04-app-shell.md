@@ -1,6 +1,6 @@
 # Phase 4: App Shell & Layouts
 
-> **Status:** - [ ] Complete
+> **Status:** - [x] Complete
 
 **Goal:** Build the dark top-navigation bar that matches the Figma (black background, horizontal nav links, org switcher, user button), wire up the `(app)` and `(admin)` layout groups with their auth guards, and render a skeleton requests page so navigation is visible and testable.
 
@@ -38,7 +38,7 @@ Below the nav, the page is off-white. The hero section (dark rounded card) and r
 
 ## Steps
 
-- [ ] **1. Write `src/components/layout/app-shell.tsx`**
+- [x] **1. Write `src/components/layout/app-shell.tsx`**
   ```tsx
   import Link from "next/link";
   import { OrganizationSwitcher, UserButton } from "@clerk/nextjs";
@@ -111,7 +111,7 @@ Below the nav, the page is off-white. The hero section (dark rounded card) and r
   }
   ```
 
-- [ ] **2. Write `src/server/actions/impersonation.ts`**
+- [x] **2. Write `src/server/actions/impersonation.ts`**
   ```ts
   "use server";
   import { startImpersonation, stopImpersonation } from "@/lib/impersonation";
@@ -128,7 +128,7 @@ Below the nav, the page is off-white. The hero section (dark rounded card) and r
   }
   ```
 
-- [ ] **3. Write `src/components/layout/impersonation-banner.tsx`**
+- [x] **3. Write `src/components/layout/impersonation-banner.tsx`**
   ```tsx
   import { getImpersonatedOrgId } from "@/lib/impersonation";
   import { stopImpersonationAction } from "@/server/actions/impersonation";
@@ -155,7 +155,7 @@ Below the nav, the page is off-white. The hero section (dark rounded card) and r
   }
   ```
 
-- [ ] **4. Write `src/components/layout/admin-shell.tsx`**
+- [x] **4. Write `src/components/layout/admin-shell.tsx`**
   ```tsx
   import Link from "next/link";
   import { UserButton } from "@clerk/nextjs";
@@ -188,7 +188,7 @@ Below the nav, the page is off-white. The hero section (dark rounded card) and r
   }
   ```
 
-- [ ] **5. Write `src/app/(app)/layout.tsx`**
+- [x] **5. Write `src/app/(app)/layout.tsx`**
   ```tsx
   import { requireOrg } from "@/lib/auth";
   import { AppShell } from "@/components/layout/app-shell";
@@ -203,7 +203,7 @@ Below the nav, the page is off-white. The hero section (dark rounded card) and r
   }
   ```
 
-- [ ] **6. Write `src/app/(admin)/layout.tsx`**
+- [x] **6. Write `src/app/(admin)/layout.tsx`**
   ```tsx
   import { requireSuperAdmin } from "@/lib/auth";
   import { AdminShell } from "@/components/layout/admin-shell";
@@ -218,7 +218,7 @@ Below the nav, the page is off-white. The hero section (dark rounded card) and r
   }
   ```
 
-- [ ] **7. Write placeholder `src/app/(app)/requests/page.tsx`**
+- [x] **7. Write placeholder `src/app/(app)/requests/page.tsx`**
   ```tsx
   import { requireOrg } from "@/lib/auth";
 
@@ -234,7 +234,7 @@ Below the nav, the page is off-white. The hero section (dark rounded card) and r
   }
   ```
 
-- [ ] **8. Write `src/app/(app)/requests/loading.tsx`**
+- [x] **8. Write `src/app/(app)/requests/loading.tsx`**
   ```tsx
   import { Skeleton } from "@/components/ui/skeleton";
 
@@ -249,7 +249,7 @@ Below the nav, the page is off-white. The hero section (dark rounded card) and r
   }
   ```
 
-- [ ] **9. Write `src/app/(app)/requests/error.tsx`**
+- [x] **9. Write `src/app/(app)/requests/error.tsx`**
   ```tsx
   "use client";
   import { Button } from "@/components/ui/button";
@@ -273,7 +273,7 @@ Below the nav, the page is off-white. The hero section (dark rounded card) and r
   }
   ```
 
-- [ ] **10. Write placeholder `src/app/(admin)/admin/page.tsx`**
+- [x] **10. Write placeholder `src/app/(admin)/admin/page.tsx`**
   ```tsx
   export default function AdminPage() {
     return (
@@ -285,7 +285,7 @@ Below the nav, the page is off-white. The hero section (dark rounded card) and r
   }
   ```
 
-- [ ] **11. Write `src/app/(admin)/admin/loading.tsx`**
+- [x] **11. Write `src/app/(admin)/admin/loading.tsx`**
   ```tsx
   import { Skeleton } from "@/components/ui/skeleton";
 
@@ -300,13 +300,13 @@ Below the nav, the page is off-white. The hero section (dark rounded card) and r
   }
   ```
 
-- [ ] **12. Verify shell renders correctly**
+- [x] **12. Verify shell renders correctly**
   ```bash
   pnpm dev
   ```
   Sign in as `member@acme.test` → should see the dark nav bar with nav links, org switcher, and user button. `/requests` renders the placeholder text. Sign in as `super@laddco.test` → `/admin` should render the admin shell.
 
-- [ ] **13. Commit**
+- [x] **13. Commit**
   ```bash
   git add src/components/layout/ src/app/\(app\)/ src/app/\(admin\)/ \
           src/server/actions/impersonation.ts
@@ -323,4 +323,4 @@ No automated tests yet. Verify manually that:
 
 ---
 
-- [ ] **Phase 4 complete** ✓
+- [x] **Phase 4 complete** ✓
