@@ -2,29 +2,9 @@
 
 > **Status:** - [ ] Complete
 
-**Goal:** Wire the Linear SDK into the submit server action so every new request auto-creates a Linear issue. Persist `linearIssueId` and `linearIdentifier` on the request row so the webhook (Phase 8) can find the right request by issue ID.
+**Goal:** Wire the per-org Linear SDK into the `submitRequest` server action. `createLinearIssue(orgId, input)` reads the org's API key and team from `OrgLinearConfig`. Returns `null` if the org has no config — the action silently skips Linear. The request is saved locally either way.
 
-**Prerequisite:** Phase 6 complete. Linear API key and team ID obtained.
-
----
-
-## Linear Setup (one-time)
-
-- [ ] **A. Create a Linear API key**
-  Settings → Security & Access → Personal API Keys → New key (Write scope on Issues).
-  Copy the value into `LINEAR_API_KEY` in `.env.local`.
-
-- [ ] **B. Get the team ID**
-  ```bash
-  LINEAR_API_KEY=lin_api_... pnpm tsx scripts/list-linear-teams.ts
-  ```
-  Copy the UUID (not the "ENG" prefix) into `LINEAR_TEAM_ID` in `.env.local`.
-
-- [ ] **C. Create a webhook in Linear**
-  Settings → API → Webhooks → New webhook:
-  - URL: `https://<your-ngrok-or-vercel>/api/webhooks/linear`
-  - Resource types: **Issues**
-  - Copy the signing secret into `LINEAR_WEBHOOK_SECRET` in `.env.local`.
+**Prerequisite:** Phase 6 complete. `OrgLinearConfig` table and `src/lib/org-linear-config.ts` exist (Phase 2). `@linear/sdk` is installed (Phase 1). Note: end-to-end testing (requests creating Linear issues) requires Phase 7a (settings page) to be done so the org has a config row.
 
 ---
 
@@ -33,45 +13,20 @@
 | Action | Path |
 |---|---|
 | Create | `src/lib/linear.ts` |
-| Create | `scripts/list-linear-teams.ts` |
 | Modify | `src/server/actions/requests.ts` |
 
 ---
 
 ## Steps
 
-- [ ] **1. Write `scripts/list-linear-teams.ts`** (discovery helper)
+- [ ] **1. Write `src/lib/linear.ts`**
   ```ts
   import { LinearClient } from "@linear/sdk";
-
-  async function main() {
-    const client = new LinearClient({ apiKey: process.env.LINEAR_API_KEY! });
-    const teams = await client.teams();
-    for (const t of teams.nodes) {
-      console.log(`key=${t.key}\tid=${t.id}\tname=${t.name}`);
-    }
-  }
-  main();
-  ```
-
-- [ ] **2. Write `src/lib/linear.ts`**
-  ```ts
-  import { LinearClient } from "@linear/sdk";
-
-  let _client: LinearClient | null = null;
-
-  function client(): LinearClient {
-    if (!process.env.LINEAR_API_KEY) {
-      throw new Error("LINEAR_API_KEY is not set");
-    }
-    _client ??= new LinearClient({ apiKey: process.env.LINEAR_API_KEY });
-    return _client;
-  }
+  import { getOrgLinearConfig } from "./org-linear-config";
 
   export type CreateIssueInput = {
     title:       string;
     description: string;
-    orgId:       string;
     category:    "BUG" | "FEATURE" | "QUESTION" | "OTHER";
   };
 
@@ -81,16 +36,25 @@
     url:        string;
   };
 
+  /**
+   * Returns null if the org has no Linear config (silently skipped).
+   * Throws on SDK / network errors so the caller can log and continue.
+   */
   export async function createLinearIssue(
+    orgId: string,
     input: CreateIssueInput,
-  ): Promise<CreateIssueResult> {
-    const teamId = process.env.LINEAR_TEAM_ID;
-    if (!teamId) throw new Error("LINEAR_TEAM_ID is not set");
+  ): Promise<CreateIssueResult | null> {
+    const config = await getOrgLinearConfig(orgId);
+    if (!config?.linearApiKey || !config?.linearTeamId) {
+      return null; // No Linear integration configured — skip silently
+    }
+
+    const client = new LinearClient({ apiKey: config.linearApiKey });
 
     const description = [
       `**Submitted via Request Hub**`,
       ``,
-      `- **Org:** \`${input.orgId}\``,
+      `- **Org:** \`${orgId}\``,
       `- **Category:** ${input.category}`,
       ``,
       `---`,
@@ -98,9 +62,9 @@
       input.description,
     ].join("\n");
 
-    const result = await client().createIssue({
-      teamId,
-      title: input.title,
+    const result = await client.createIssue({
+      teamId:      config.linearTeamId,
+      title:       input.title,
       description,
     });
 
@@ -116,16 +80,29 @@
       url:        issue.url,
     };
   }
+
+  /**
+   * Fetch teams for the provided API key so the org can pick one in settings.
+   * Used by the settings page server action — never called in the request path.
+   */
+  export async function fetchLinearTeams(
+    apiKey: string,
+  ): Promise<{ id: string; key: string; name: string }[]> {
+    const client = new LinearClient({ apiKey });
+    const teams  = await client.teams();
+    return teams.nodes.map((t) => ({ id: t.id, key: t.key, name: t.name }));
+  }
   ```
 
-- [ ] **3. Update `src/server/actions/requests.ts`** — add Linear call after DB write
+- [ ] **2. Update `src/server/actions/requests.ts`** — add Linear call after DB write
 
-  Replace the body of `submitRequest` (keep the schema and type export the same):
+  Replace the full file content:
   ```ts
   "use server";
 
   import { z } from "zod";
   import { revalidatePath } from "next/cache";
+  import { StatusEventSource } from "@prisma/client";
   import { requireOrg } from "@/lib/auth";
   import { tenantRequests } from "@/lib/tenant";
   import { createLinearIssue } from "@/lib/linear";
@@ -169,17 +146,19 @@
       category:      parsed.data.category,
     });
 
-    // 2. Mirror to Linear. If this fails, the request still exists locally.
+    // 2. Mirror to Linear. Returns null if org has no Linear config (silently skipped).
     try {
-      const linearMeta = await createLinearIssue({
+      const linearMeta = await createLinearIssue(orgId, {
         title:       parsed.data.title,
         description: parsed.data.description,
-        orgId,
         category:    parsed.data.category,
       });
-      await tenantRequests(orgId).updateLinearLinkage(created.id, linearMeta);
+      if (linearMeta) {
+        await tenantRequests(orgId).updateLinearLinkage(created.id, linearMeta);
+      }
+      // linearMeta === null means org has no Linear config — that's fine
     } catch (err) {
-      // Log and continue — user submission must not depend on Linear being healthy.
+      // Actual SDK / network error — log, don't fail the user's submission.
       console.error("[submitRequest] Linear createIssue failed:", err);
     }
 
@@ -194,36 +173,37 @@
     toStatus: import("@prisma/client").RequestStatus,
   ) {
     const { userId, orgId } = await requireOrg();
-    await tenantRequests(orgId).updateStatus(requestId, toStatus, "manual", userId);
+    await tenantRequests(orgId).updateStatus(
+      requestId, toStatus, StatusEventSource.manual, userId,
+    );
     // Pusher trigger added in Phase 9.
     revalidatePath("/requests");
   }
   ```
 
-- [ ] **4. Verify Linear issue is created on submit**
+- [ ] **3. Verify: org with no Linear config**
   ```bash
   pnpm dev
   ```
-  - Submit a new request.
-  - Open Linear → the team board should show a new issue whose description contains the org ID and category.
-  - Back in the app, the card should now show the `linearIdentifier` (e.g., "ENG-5").
+  - Ensure there is no `OrgLinearConfig` row for your test org (or use a fresh org without settings configured).
+  - Submit a new request via the form.
+  - The request should appear in the list with **no** `linearIdentifier` badge — no error shown to user, no `[submitRequest] Linear createIssue failed` log line.
 
-- [ ] **5. Verify Linear failure is handled gracefully**
-  - Temporarily set `LINEAR_API_KEY=invalid` in `.env.local`.
-  - Restart dev server, submit a request.
-  - The request should appear in the list with no `linearIdentifier` — no error shown to user.
-  - Restore the correct key.
+- [ ] **4. Verify: org with Linear config (requires Phase 7a)**
+  - Complete Phase 7a first to populate `OrgLinearConfig` via the settings page.
+  - Submit a request — the Linear issue should be created and `linearIdentifier` should appear on the card.
+  - Check the Linear board to confirm the new issue was created.
 
-- [ ] **6. Commit**
+- [ ] **5. Commit**
   ```bash
-  git add src/lib/linear.ts src/server/actions/requests.ts scripts/list-linear-teams.ts
-  git commit -m "feat: Linear integration — createIssue on submit, persist linearIssueId"
+  git add src/lib/linear.ts src/server/actions/requests.ts
+  git commit -m "feat: Linear integration — per-org createIssue on submit, silent skip if no config"
   ```
 
 ---
 
 ## Playwright note
-Playwright does not test Linear directly (it would create real issues and pollute the board). The E2E tests in Phase 12 verify the UI flow (submit → card appears) and trust that the Linear call happened if `linearIdentifier` is visible on the card.
+Playwright does not test Linear directly (it would create real issues in Linear and pollute the board). The E2E tests in Phase 12 verify the UI flow (submit → card appears) and trust that `linearIdentifier` appearing on the card confirms the Linear SDK call succeeded.
 
 ---
 

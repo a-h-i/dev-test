@@ -19,6 +19,7 @@
 | Create | `src/lib/tenant.ts` |
 | Create | `src/lib/admin.ts` |
 | Create | `src/lib/linear-status.ts` |
+| Create | `src/lib/org-linear-config.ts` |
 | Modify | `package.json` — add seed script |
 
 ---
@@ -76,17 +77,32 @@
     @@index([linearIssueId])
   }
 
+  enum StatusEventSource {
+    linear_webhook
+    manual
+    system
+  }
+
   model StatusEvent {
-    id          String        @id @default(cuid())
+    id          String            @id @default(cuid())
     requestId   String
-    request     Request       @relation(fields: [requestId], references: [id], onDelete: Cascade)
+    request     Request           @relation(fields: [requestId], references: [id], onDelete: Cascade)
     fromStatus  RequestStatus?
     toStatus    RequestStatus
-    source      String        // "linear-webhook" | "manual" | "system"
+    source      StatusEventSource
     actorUserId String?
-    createdAt   DateTime      @default(now())
+    createdAt   DateTime          @default(now())
 
     @@index([requestId, createdAt])
+  }
+
+  model OrgLinearConfig {
+    orgId               String   @id          // Clerk org ID — also the PK
+    linearApiKey        String                // Stored in plain text for the brief; encrypt in production
+    linearTeamId        String                // GraphQL UUID of the selected Linear team
+    linearWebhookSecret String?               // Pasted in by org after creating webhook in Linear
+    createdAt           DateTime @default(now())
+    updatedAt           DateTime @updatedAt
   }
   ```
 
@@ -123,7 +139,7 @@
 - [ ] **6. Write `src/lib/tenant.ts`** (all tenant-scoped DB operations live here — never call `prisma.request.*` directly outside this file)
   ```ts
   import { prisma } from "./db";
-  import { Prisma, RequestStatus } from "@prisma/client";
+  import { Prisma, RequestStatus, StatusEventSource } from "@prisma/client";
 
   export const tenantRequests = (orgId: string) => ({
     list: (args?: { status?: RequestStatus; take?: number; skip?: number }) =>
@@ -158,7 +174,7 @@
     updateStatus: async (
       id: string,
       toStatus: RequestStatus,
-      source: "manual" | "linear-webhook",
+      source: StatusEventSource,
       actorUserId?: string,
     ) => {
       return prisma.$transaction(async (tx) => {
@@ -188,6 +204,7 @@
 - [ ] **7. Write `src/lib/admin.ts`** (cross-tenant reads — only callable from super-admin paths)
   ```ts
   import { prisma } from "./db";
+  import { StatusEventSource } from "@prisma/client";
 
   export const allTenantsRequests = {
     list: (args?: { orgId?: string; take?: number; skip?: number }) =>
@@ -224,7 +241,7 @@
             requestId: id,
             fromStatus: current.status,
             toStatus,
-            source: "manual",
+            source: StatusEventSource.manual,
             actorUserId,
           },
         });
@@ -256,15 +273,62 @@
   }
   ```
 
-- [ ] **9. Write `prisma/seed.ts`**
+- [ ] **9. Write `src/lib/org-linear-config.ts`** (helpers for reading/writing per-org Linear config)
+  ```ts
+  import { prisma } from "./db";
+
+  export type OrgLinearConfig = {
+    orgId:               string;
+    linearApiKey:        string;
+    linearTeamId:        string;
+    linearWebhookSecret: string | null;
+  };
+
+  export async function getOrgLinearConfig(
+    orgId: string,
+  ): Promise<OrgLinearConfig | null> {
+    return prisma.orgLinearConfig.findUnique({ where: { orgId } });
+  }
+
+  /** Upsert API key + team. Both are required together. */
+  export async function saveOrgLinearApiConfig(
+    orgId: string,
+    data: { linearApiKey: string; linearTeamId: string },
+  ) {
+    return prisma.orgLinearConfig.upsert({
+      where:  { orgId },
+      create: { orgId, ...data },
+      update: data,
+    });
+  }
+
+  /** Update only the webhook secret — config row must already exist. */
+  export async function saveOrgLinearWebhookSecret(
+    orgId:               string,
+    linearWebhookSecret: string,
+  ) {
+    return prisma.orgLinearConfig.update({
+      where: { orgId },
+      data:  { linearWebhookSecret },
+    });
+  }
+  ```
+
+- [ ] **10. Write `prisma/seed.ts`**
   ```ts
   import { PrismaClient, RequestStatus, RequestCategory } from "@prisma/client";
   const prisma = new PrismaClient();
 
-  const ACME_ORG_ID    = process.env.SEED_ACME_ORG_ID    ?? "org_REPLACE_ACME";
-  const GLOBEX_ORG_ID  = process.env.SEED_GLOBEX_ORG_ID  ?? "org_REPLACE_GLOBEX";
-  const ACME_USER_ID   = process.env.SEED_ACME_USER_ID   ?? "user_REPLACE_ACME";
-  const GLOBEX_USER_ID = process.env.SEED_GLOBEX_USER_ID ?? "user_REPLACE_GLOBEX";
+  function requireEnv(key: string): string {
+    const value = process.env[key];
+    if (!value) throw new Error(`Missing required env var: ${key}`);
+    return value;
+  }
+
+  const ACME_ORG_ID    = requireEnv("SEED_ACME_ORG_ID");
+  const GLOBEX_ORG_ID  = requireEnv("SEED_GLOBEX_ORG_ID");
+  const ACME_USER_ID   = requireEnv("SEED_ACME_USER_ID");
+  const GLOBEX_USER_ID = requireEnv("SEED_GLOBEX_USER_ID");
 
   async function main() {
     await prisma.request.deleteMany({});
@@ -304,7 +368,7 @@
     .finally(() => prisma.$disconnect());
   ```
 
-- [ ] **10. Add seed script to `package.json`**
+- [ ] **11. Add seed script to `package.json`**
   Add the `"prisma"` key alongside `"scripts"`:
   ```json
   {
@@ -314,20 +378,20 @@
   }
   ```
 
-- [ ] **11. Run the seed**
+- [ ] **12. Run the seed**
   ```bash
   pnpm prisma db seed
   ```
   Expected: `✓ seed complete`
 
-- [ ] **12. Inspect the DB to confirm rows exist**
+- [ ] **13. Inspect the DB to confirm rows exist**
   ```bash
   pnpm prisma studio
   ```
   Open `http://localhost:5555`, verify 3 rows in `Request` table (2 Acme, 1 Globex).
   Close Prisma Studio (`Ctrl+C`).
 
-- [ ] **13. Update `package.json` build script for production migrations**
+- [ ] **14. Update `package.json` build script for production migrations**
   ```json
   {
     "scripts": {
@@ -336,10 +400,11 @@
   }
   ```
 
-- [ ] **14. Commit**
+- [ ] **15. Commit**
   ```bash
-  git add prisma/ src/lib/db.ts src/lib/tenant.ts src/lib/admin.ts src/lib/linear-status.ts package.json
-  git commit -m "feat: Prisma schema, migrations, tenant-scoped query helpers"
+  git add prisma/ src/lib/db.ts src/lib/tenant.ts src/lib/admin.ts \
+          src/lib/linear-status.ts src/lib/org-linear-config.ts package.json
+  git commit -m "feat: Prisma schema, migrations, tenant-scoped query helpers, per-org Linear config"
   ```
 
 ---

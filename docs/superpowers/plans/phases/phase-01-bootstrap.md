@@ -212,10 +212,8 @@
   NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=
   CLERK_SECRET_KEY=
 
-  # Linear
-  LINEAR_API_KEY=
-  LINEAR_TEAM_ID=
-  LINEAR_WEBHOOK_SECRET=
+  # Linear — configured per-org via /settings (stored in OrgLinearConfig DB table)
+  # No global Linear env vars — each org sets their own API key, team, and webhook secret.
 
   # Pusher
   PUSHER_APP_ID=

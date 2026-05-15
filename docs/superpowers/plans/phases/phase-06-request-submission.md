@@ -39,6 +39,7 @@ We map the Figma's rich category list to our 4 DB categories: `BUG`, `FEATURE`, 
   import { z } from "zod";
   import { revalidatePath } from "next/cache";
   import { redirect } from "next/navigation";
+  import { StatusEventSource } from "@prisma/client";
   import { requireOrg } from "@/lib/auth";
   import { tenantRequests } from "@/lib/tenant";
 
@@ -91,7 +92,9 @@ We map the Figma's rich category list to our 4 DB categories: `BUG`, `FEATURE`, 
     toStatus: import("@prisma/client").RequestStatus,
   ) {
     const { userId, orgId } = await requireOrg();
-    await tenantRequests(orgId).updateStatus(requestId, toStatus, "manual", userId);
+    await tenantRequests(orgId).updateStatus(
+      requestId, toStatus, StatusEventSource.manual, userId,
+    );
     revalidatePath("/requests");
   }
   ```

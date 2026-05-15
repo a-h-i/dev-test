@@ -21,6 +21,7 @@
 | 5 | [Request List Page (Static)](phases/phase-05-request-list.md) | - [ ] |
 | 6 | [Request Submission](phases/phase-06-request-submission.md) | - [ ] |
 | 7 | [Linear Integration](phases/phase-07-linear.md) | - [ ] |
+| 7a | [Linear Settings Page](phases/phase-07a-linear-settings.md) | - [ ] |
 | 8 | [Linear Webhook Handler](phases/phase-08-linear-webhook.md) | - [ ] |
 | 9 | [Pusher Real-time](phases/phase-09-pusher-realtime.md) | - [ ] |
 | 10 | [Admin Dashboard](phases/phase-10-admin-dashboard.md) | - [ ] |

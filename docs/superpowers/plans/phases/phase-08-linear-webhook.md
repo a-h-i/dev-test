@@ -2,9 +2,9 @@
 
 > **Status:** - [ ] Complete
 
-**Goal:** Receive Linear status-change events at `POST /api/webhooks/linear`, verify the HMAC-SHA256 signature, enforce a 60-second replay window, map the Linear state type to our `RequestStatus` enum, update the DB, and broadcast a Pusher event to the correct org's private channel. (Pusher server client is set up in this phase; the browser-side subscription comes in Phase 9.)
+**Goal:** Receive Linear status-change events at `POST /api/webhooks/linear/[orgId]`, verify the per-org HMAC-SHA256 signature from `OrgLinearConfig.linearWebhookSecret`, enforce a 60-second replay window, map the Linear state type to our `RequestStatus` enum, update the DB, and broadcast a Pusher event to the org's private channel. (Pusher server client is set up in this phase; the browser-side subscription comes in Phase 9.)
 
-**Prerequisite:** Phase 7 complete. `LINEAR_WEBHOOK_SECRET` set in `.env.local`. ngrok running for local tests.
+**Prerequisite:** Phase 7 complete. Orgs must have configured their Linear webhook in the settings page (Phase 7a) — specifically `linearWebhookSecret` must be set — for end-to-end testing. ngrok running for local tests.
 
 ---
 
@@ -12,7 +12,7 @@
 
 | Action | Path |
 |---|---|
-| Create | `src/app/api/webhooks/linear/route.ts` |
+| Create | `src/app/api/webhooks/linear/[orgId]/route.ts` |
 | Create | `src/lib/pusher-server.ts` |
 
 ---
@@ -50,11 +50,13 @@
   });
   ```
 
-- [ ] **2. Write `src/app/api/webhooks/linear/route.ts`**
+- [ ] **2. Write `src/app/api/webhooks/linear/[orgId]/route.ts`**
   ```ts
   import { NextRequest, NextResponse } from "next/server";
   import crypto from "node:crypto";
+  import { StatusEventSource } from "@prisma/client";
   import { prisma } from "@/lib/db";
+  import { getOrgLinearConfig } from "@/lib/org-linear-config";
   import { tenantRequests } from "@/lib/tenant";
   import { mapLinearStateToStatus } from "@/lib/linear-status";
   import { pusherServer } from "@/lib/pusher-server";
@@ -64,21 +66,39 @@
 
   const REPLAY_WINDOW_MS = 60_000;
 
-  function verifySignature(rawBody: string, signature: string): boolean {
-    const secret = process.env.LINEAR_WEBHOOK_SECRET;
-    if (!secret) return false;
+  function verifySignature(
+    rawBody: string,
+    signature: string,
+    secret: string,
+  ): boolean {
     const expected = crypto
       .createHmac("sha256", secret)
       .update(rawBody)
       .digest("hex");
-    return crypto.timingSafeEqual(
-      Buffer.from(expected, "hex"),
-      Buffer.from(signature, "hex"),
-    );
+    try {
+      return crypto.timingSafeEqual(
+        Buffer.from(expected, "hex"),
+        Buffer.from(signature, "hex"),
+      );
+    } catch {
+      return false; // malformed hex — lengths differ
+    }
   }
 
-  export async function POST(req: NextRequest) {
-    // 1. Raw body — MUST read as text before any parsing; Linear signs the exact bytes.
+  export async function POST(
+    req: NextRequest,
+    props: { params: Promise<{ orgId: string }> },
+  ) {
+    // Next.js 16: params is a Promise — must await.
+    const { orgId } = await props.params;
+
+    // 1. Look up this org's config. If none or no webhook secret → 200 silently.
+    const config = await getOrgLinearConfig(orgId);
+    if (!config?.linearWebhookSecret) {
+      return new NextResponse(null, { status: 200 });
+    }
+
+    // 2. Raw body — MUST read as text before any parsing; Linear signs the exact bytes.
     const rawBody  = await req.text();
     const signature = req.headers.get("linear-signature") ?? "";
 
@@ -86,8 +106,8 @@
       return new NextResponse("missing signature", { status: 401 });
     }
 
-    if (!verifySignature(rawBody, signature)) {
-      console.warn("[linear-webhook] signature verification failed");
+    if (!verifySignature(rawBody, signature, config.linearWebhookSecret)) {
+      console.warn("[linear-webhook] signature verification failed for org", orgId);
       return new NextResponse("invalid signature", { status: 401 });
     }
 
@@ -98,34 +118,34 @@
       return new NextResponse("invalid JSON", { status: 400 });
     }
 
-    // 2. Replay window.
+    // 3. Replay window.
     const ts = Number(payload.webhookTimestamp);
     if (!Number.isFinite(ts) || Math.abs(Date.now() - ts) > REPLAY_WINDOW_MS) {
       console.warn("[linear-webhook] stale timestamp", ts);
       return new NextResponse("stale", { status: 401 });
     }
 
-    // 3. Only handle Issue events.
+    // 4. Only handle Issue events.
     if (payload.type !== "Issue") {
       return new NextResponse(null, { status: 200 });
     }
 
-    // 4. Look up our local Request by linearIssueId.
+    // 5. Look up our local Request by linearIssueId, scoped to this org.
     const linearIssueId = payload.data?.id as string | undefined;
     if (!linearIssueId) return new NextResponse(null, { status: 200 });
 
-    const localRequest = await prisma.request.findUnique({
-      where: { linearIssueId },
+    const localRequest = await prisma.request.findFirst({
+      where: { linearIssueId, orgId },
     });
     if (!localRequest) {
-      // Issue we don't track — return 200 so Linear doesn't retry.
+      // Issue we don't track (or belongs to a different org). Return 200.
       return new NextResponse(null, { status: 200 });
     }
 
-    // 5. Map action to status change.
+    // 6. Map action to status change.
     if (payload.action === "remove") {
       await tenantRequests(localRequest.orgId).updateStatus(
-        localRequest.id, "CANCELLED", "linear-webhook",
+        localRequest.id, "CANCELLED", StatusEventSource.linear_webhook,
       );
       await pusherServer.trigger(
         `private-org-${localRequest.orgId}`,
@@ -147,7 +167,7 @@
       }
 
       await tenantRequests(localRequest.orgId).updateStatus(
-        localRequest.id, newStatus, "linear-webhook",
+        localRequest.id, newStatus, StatusEventSource.linear_webhook,
       );
       await pusherServer.trigger(
         `private-org-${localRequest.orgId}`,
@@ -161,43 +181,52 @@
   }
   ```
 
-- [ ] **3. Confirm `/api/webhooks/linear` is in the public route list**
+- [ ] **3. Confirm `/api/webhooks/(.*)` is in `isPublicRoute`**
 
   Verify `src/proxy.ts` already has:
   ```ts
   "/api/webhooks/(.*)",
   ```
-  in `isPublicRoute`. If not, add it now.
+  in `isPublicRoute`. If not, add it now. The wildcard covers `/api/webhooks/linear/<orgId>`.
 
 - [ ] **4. Set up ngrok for local webhook testing**
   ```bash
   ngrok http 3000
   ```
   Copy the `https://*.ngrok-free.app` URL.
-  In Linear → Settings → API → Webhooks → update the webhook URL to `https://*.ngrok-free.app/api/webhooks/linear`.
+  In the app's `/settings` page for your test org, copy the displayed webhook URL (it shows `<appUrl>/api/webhooks/linear/<orgId>`).
+  Replace `<appUrl>` with your ngrok URL, then update the webhook URL in Linear → Settings → API → Webhooks.
 
 - [ ] **5. Verify the webhook end-to-end**
   - Start the dev server: `pnpm dev`
-  - Submit a new request (so it has a `linearIssueId`).
+  - Ensure your test org has a complete `OrgLinearConfig` (API key + team + webhook secret) via `/settings`.
+  - Submit a new request (so it gets a `linearIssueId`).
   - In Linear, move the corresponding issue to "In Progress" state.
   - Watch the terminal — expect `[query] UPDATE "Request" ...`.
   - Reload `/requests` in the browser — the card should now show the "In Progress" badge.
   - *(Real-time update without reload comes in Phase 9.)*
 
 - [ ] **6. Test replay rejection**
-  Send a curl with an old timestamp:
   ```bash
-  curl -X POST http://localhost:3000/api/webhooks/linear \
+  curl -X POST http://localhost:3000/api/webhooks/linear/<orgId> \
     -H "Content-Type: application/json" \
     -H "linear-signature: deadbeef" \
     -d '{"type":"Issue","webhookTimestamp":1}'
   ```
   Expected response: `401 stale` or `401 invalid signature`.
 
-- [ ] **7. Commit**
+- [ ] **7. Test: org with no webhook secret returns 200**
+  ```bash
+  curl -X POST http://localhost:3000/api/webhooks/linear/org_NONEXISTENT \
+    -H "Content-Type: application/json" \
+    -d '{"type":"Issue","webhookTimestamp":1}'
+  ```
+  Expected: `200` (org not configured — silently accepted, no error).
+
+- [ ] **8. Commit**
   ```bash
   git add src/app/api/webhooks/ src/lib/pusher-server.ts
-  git commit -m "feat: Linear webhook handler — HMAC verification, status mapping, Pusher broadcast"
+  git commit -m "feat: Linear webhook handler — per-org HMAC verification, status mapping, Pusher broadcast"
   ```
 
 ---
