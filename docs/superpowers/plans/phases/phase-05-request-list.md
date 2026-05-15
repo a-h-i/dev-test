@@ -1,6 +1,6 @@
 # Phase 5: Request List Page (Static)
 
-> **Status:** - [ ] Complete
+> **Status:** - [x] Complete
 
 **Goal:** Build the full tenant-scoped request list page matching the Figma — hero banner, "New Request" trigger card, status tab filters, card grid, empty state, and skeleton loader. No real-time yet (Pusher comes in Phase 9). No form yet (Phase 6).
 
@@ -32,7 +32,7 @@
 
 ## Steps
 
-- [ ] **1. Write `src/components/requests/status-badge.tsx`**
+- [x] **1. Write `src/components/requests/status-badge.tsx`**
   ```tsx
   import { cn } from "@/lib/utils";
   import type { RequestStatus } from "@prisma/client";
@@ -67,7 +67,7 @@
   }
   ```
 
-- [ ] **2. Write `src/components/requests/request-card.tsx`**
+- [x] **2. Write `src/components/requests/request-card.tsx`**
   ```tsx
   import { formatDistanceToNow } from "date-fns";
   import { StatusBadge } from "./status-badge";
@@ -158,7 +158,7 @@
   pnpm add date-fns
   ```
 
-- [ ] **3. Write `src/components/requests/empty-state.tsx`**
+- [x] **3. Write `src/components/requests/empty-state.tsx`**
   ```tsx
   import { FileText } from "lucide-react";
 
@@ -177,7 +177,7 @@
   }
   ```
 
-- [ ] **4. Write `src/components/requests/request-grid.tsx`**
+- [x] **4. Write `src/components/requests/request-grid.tsx`**
 
   This is a **client component** so it can hold filter tab state. It receives the full list from the server and filters client-side (acceptable for ≤50 rows).
   ```tsx
@@ -278,7 +278,7 @@
   }
   ```
 
-- [ ] **5. Write the hero banner component** (inline in the page for simplicity)
+- [x] **5. Write the hero banner component** (inline in the page for simplicity)
 
   Create `src/components/requests/hero-banner.tsx`:
   ```tsx
@@ -320,7 +320,7 @@
   }
   ```
 
-- [ ] **6. Replace `src/app/(app)/requests/page.tsx`** with the real implementation
+- [x] **6. Replace `src/app/(app)/requests/page.tsx`** with the real implementation
   ```tsx
   import { requireOrg } from "@/lib/auth";
   import { tenantRequests } from "@/lib/tenant";
@@ -369,16 +369,16 @@
   }
   ```
 
-- [ ] **7. Verify the page renders with seed data**
+- [x] **7. Verify the page renders with seed data**
   ```bash
   pnpm dev
   ```
   Sign in as `member@acme.test` (Acme org active). `/requests` should show 2 Acme requests in cards. Sign out, sign in as `admin@acme.test` with Globex org active — should show 1 Globex request. The filter tabs should work client-side.
 
-- [ ] **8. Verify empty state**
+- [x] **8. Verify empty state**
   Switch to a fresh org with no requests — empty state illustration should appear.
 
-- [ ] **9. Commit**
+- [x] **9. Commit**
   ```bash
   git add src/components/requests/ src/app/\(app\)/requests/page.tsx
   git commit -m "feat: request list page — hero, card grid, tab filters, empty state"
@@ -391,4 +391,4 @@ No automated E2E tests yet. Tenant isolation will be tested in Phase 12 once the
 
 ---
 
-- [ ] **Phase 5 complete** ✓
+- [x] **Phase 5 complete** ✓

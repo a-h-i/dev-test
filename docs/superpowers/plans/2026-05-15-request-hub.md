@@ -18,7 +18,7 @@
 | 2 | [Database Schema & Prisma](phases/phase-02-database.md) | - [x]  |
 | 3 | [Clerk Auth & Proxy](phases/phase-03-clerk-auth.md) | - [x]  |
 | 4 | [App Shell & Layouts](phases/phase-04-app-shell.md) | - [x]  |
-| 5 | [Request List Page (Static)](phases/phase-05-request-list.md) | - [ ]  |
+| 5 | [Request List Page (Static)](phases/phase-05-request-list.md) | - [x]  |
 | 6 | [Request Submission](phases/phase-06-request-submission.md) | - [ ]  |
 | 7 | [Linear Integration](phases/phase-07-linear.md) | - [ ]  |
 | 7a | [Linear Settings Page](phases/phase-07a-linear-settings.md) | - [ ]  |
