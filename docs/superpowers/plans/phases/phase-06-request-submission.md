@@ -1,6 +1,6 @@
 # Phase 6: Request Submission (Form + Server Action)
 
-> **Status:** - [ ] Complete
+> **Status:** - [x] Complete
 
 **Goal:** Build the multi-step "New Request" Sheet (matching Figma's Business Area → Details flow), wire it to a `submitRequest` server action that validates with Zod and writes to the DB (tenant-scoped). No Linear yet — status hardcoded to `PENDING`. No Pusher yet — page refreshes after submit.
 
@@ -32,7 +32,7 @@ We map the Figma's rich category list to our 4 DB categories: `BUG`, `FEATURE`, 
 
 ## Steps
 
-- [ ] **1. Write `src/server/actions/requests.ts`**
+- [x] **1. Write `src/server/actions/requests.ts`**
   ```ts
   "use server";
 
@@ -99,7 +99,7 @@ We map the Figma's rich category list to our 4 DB categories: `BUG`, `FEATURE`, 
   }
   ```
 
-- [ ] **2. Write `src/components/requests/new-request-sheet.tsx`**
+- [x] **2. Write `src/components/requests/new-request-sheet.tsx`**
   ```tsx
   "use client";
 
@@ -289,7 +289,7 @@ We map the Figma's rich category list to our 4 DB categories: `BUG`, `FEATURE`, 
   }
   ```
 
-- [ ] **3. Update `src/app/(app)/requests/page.tsx`** — make the "New Request" card open the Sheet
+- [x] **3. Update `src/app/(app)/requests/page.tsx`** — make the "New Request" card open the Sheet
 
   Replace the page content (this is the full file now):
   ```tsx
@@ -331,7 +331,7 @@ We map the Figma's rich category list to our 4 DB categories: `BUG`, `FEATURE`, 
   }
   ```
 
-- [ ] **4. Write `src/components/requests/new-request-trigger.tsx`** (client wrapper so it can hold Sheet state)
+- [x] **4. Write `src/components/requests/new-request-trigger.tsx`** (client wrapper so it can hold Sheet state)
   ```tsx
   "use client";
 
@@ -362,7 +362,7 @@ We map the Figma's rich category list to our 4 DB categories: `BUG`, `FEATURE`, 
   }
   ```
 
-- [ ] **5. Verify submission end-to-end**
+- [x] **5. Verify submission end-to-end**
   ```bash
   pnpm dev
   ```
@@ -373,16 +373,16 @@ We map the Figma's rich category list to our 4 DB categories: `BUG`, `FEATURE`, 
   - Sheet closes, toast shows "Request submitted successfully".
   - The new card appears in the list (via `revalidatePath`).
 
-- [ ] **6. Verify validation**
+- [x] **6. Verify validation**
   - Submit with empty title → field error appears under the input.
   - Submit with 2-char title → "Title must be at least 3 characters" error.
 
-- [ ] **7. Verify tenant isolation**
+- [x] **7. Verify tenant isolation**
   - Submit a request as Acme.
   - Switch org (via `OrganizationSwitcher`) to Globex.
   - The Acme request must NOT appear in the Globex list.
 
-- [ ] **8. Commit**
+- [x] **8. Commit**
   ```bash
   git add src/server/actions/requests.ts \
           src/components/requests/new-request-sheet.tsx \
@@ -398,4 +398,4 @@ The submission flow will be tested in Phase 12 (`submit-request.spec.ts`). The t
 
 ---
 
-- [ ] **Phase 6 complete** ✓
+- [x] **Phase 6 complete** ✓

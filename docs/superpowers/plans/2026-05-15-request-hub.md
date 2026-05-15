@@ -19,7 +19,7 @@
 | 3 | [Clerk Auth & Proxy](phases/phase-03-clerk-auth.md) | - [x]  |
 | 4 | [App Shell & Layouts](phases/phase-04-app-shell.md) | - [x]  |
 | 5 | [Request List Page (Static)](phases/phase-05-request-list.md) | - [x]  |
-| 6 | [Request Submission](phases/phase-06-request-submission.md) | - [ ]  |
+| 6 | [Request Submission](phases/phase-06-request-submission.md) | - [x]  |
 | 7 | [Linear Integration](phases/phase-07-linear.md) | - [ ]  |
 | 7a | [Linear Settings Page](phases/phase-07a-linear-settings.md) | - [ ]  |
 | 8 | [Linear Webhook Handler](phases/phase-08-linear-webhook.md) | - [ ]  |
