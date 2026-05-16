@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { RequestStatus, StatusEventSource } from "@/generated/prisma/client";
-import { requireOrg } from "@/lib/auth";
+import { requireOrg, requireSuperAdmin } from "@/lib/auth";
 import { tenantRequests } from "@/lib/tenant";
 import { createLinearIssue } from "@/lib/linear";
 import { pusherServer } from "@/lib/pusher-server";
@@ -89,4 +89,22 @@ export async function updateRequestStatus(
     updatedAt: new Date().toISOString(),
   });
   revalidatePath("/requests");
+}
+
+export async function updateAnyRequestStatus(
+  requestId: string,
+  toStatus: RequestStatus,
+) {
+  const { userId } = await requireSuperAdmin();
+  const { allTenantsRequests } = await import("@/lib/admin");
+  await allTenantsRequests.updateStatus(requestId, toStatus, userId);
+  const req = await allTenantsRequests.byId(requestId);
+  if (req) {
+    await pusherServer.trigger(`private-org-${req.orgId}`, "request:status", {
+      id:        requestId,
+      status:    toStatus,
+      updatedAt: new Date().toISOString(),
+    });
+  }
+  revalidatePath("/admin");
 }
