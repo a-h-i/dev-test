@@ -6,6 +6,7 @@ import { RequestStatus, StatusEventSource } from "@/generated/prisma/client";
 import { requireOrg } from "@/lib/auth";
 import { tenantRequests } from "@/lib/tenant";
 import { createLinearIssue } from "@/lib/linear";
+import { pusherServer } from "@/lib/pusher-server";
 
 const SubmitSchema = z.object({
   title:       z.string().min(3, "Title must be at least 3 characters").max(200),
@@ -61,7 +62,14 @@ export async function submitRequest(
     console.error("[submitRequest] Linear createIssue failed:", err);
   }
 
-  // Pusher trigger added in Phase 9.
+  await pusherServer.trigger(`private-org-${orgId}`, "request:created", {
+    id:               created.id,
+    title:            created.title,
+    category:         created.category,
+    status:           created.status,
+    createdAt:        created.createdAt.toISOString(),
+    linearIdentifier: null,
+  });
 
   revalidatePath("/requests");
   return { status: "success", id: created.id };
@@ -75,6 +83,10 @@ export async function updateRequestStatus(
   await tenantRequests(orgId).updateStatus(
     requestId, toStatus, StatusEventSource.manual, userId,
   );
-  // Pusher trigger added in Phase 9.
+  await pusherServer.trigger(`private-org-${orgId}`, "request:status", {
+    id:        requestId,
+    status:    toStatus,
+    updatedAt: new Date().toISOString(),
+  });
   revalidatePath("/requests");
 }

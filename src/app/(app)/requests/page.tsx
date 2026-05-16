@@ -1,8 +1,8 @@
 import { requireOrg } from "@/lib/auth";
 import { tenantRequests } from "@/lib/tenant";
 import { HeroBanner } from "@/components/requests/hero-banner";
-import { RequestGrid } from "@/components/requests/request-grid";
 import { NewRequestTrigger } from "@/components/requests/new-request-trigger";
+import { RequestListRealtime } from "@/components/requests/request-list-realtime";
 
 export default async function RequestsPage() {
   const { orgId } = await requireOrg();
@@ -28,8 +28,7 @@ export default async function RequestsPage() {
       </section>
 
       <section>
-        <h2 className="text-base font-semibold mb-4">All Requests</h2>
-        <RequestGrid requests={serialized} />
+        <RequestListRealtime orgId={orgId} initial={serialized} />
       </section>
     </div>
   );
