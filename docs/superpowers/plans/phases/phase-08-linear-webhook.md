@@ -1,6 +1,6 @@
 # Phase 8: Linear Webhook Handler
 
-> **Status:** - [ ] Complete
+> **Status:** - [x] Complete
 
 **Goal:** Receive Linear status-change events at `POST /api/webhooks/linear/[orgId]`, verify the per-org HMAC-SHA256 signature from `OrgLinearConfig.linearWebhookSecret`, enforce a 60-second replay window, map the Linear state type to our `RequestStatus` enum, update the DB, and broadcast a Pusher event to the org's private channel. (Pusher server client is set up in this phase; the browser-side subscription comes in Phase 9.)
 
@@ -19,7 +19,7 @@
 
 ## Steps
 
-- [ ] **1. Write `src/lib/pusher-server.ts`** (needed by the webhook before Phase 9 wires the client)
+- [x] **1. Write `src/lib/pusher-server.ts`** (needed by the webhook before Phase 9 wires the client)
   ```ts
   import Pusher from "pusher";
 
@@ -50,7 +50,7 @@
   });
   ```
 
-- [ ] **2. Write `src/app/api/webhooks/linear/[orgId]/route.ts`**
+- [x] **2. Write `src/app/api/webhooks/linear/[orgId]/route.ts`**
   ```ts
   import { NextRequest, NextResponse } from "next/server";
   import crypto from "node:crypto";
@@ -181,7 +181,7 @@
   }
   ```
 
-- [ ] **3. Confirm `/api/webhooks/(.*)` is in `isPublicRoute`**
+- [x] **3. Confirm `/api/webhooks/(.*)` is in `isPublicRoute`**
 
   Verify `src/proxy.ts` already has:
   ```ts
@@ -189,7 +189,7 @@
   ```
   in `isPublicRoute`. If not, add it now. The wildcard covers `/api/webhooks/linear/<orgId>`.
 
-- [ ] **4. Set up ngrok for local webhook testing**
+- [x] **4. Set up ngrok for local webhook testing**
   ```bash
   ngrok http 3000
   ```
@@ -197,7 +197,7 @@
   In the app's `/settings` page for your test org, copy the displayed webhook URL (it shows `<appUrl>/api/webhooks/linear/<orgId>`).
   Replace `<appUrl>` with your ngrok URL, then update the webhook URL in Linear → Settings → API → Webhooks.
 
-- [ ] **5. Verify the webhook end-to-end**
+- [x] **5. Verify the webhook end-to-end**
   - Start the dev server: `pnpm dev`
   - Ensure your test org has a complete `OrgLinearConfig` (API key + team + webhook secret) via `/settings`.
   - Submit a new request (so it gets a `linearIssueId`).
@@ -206,7 +206,7 @@
   - Reload `/requests` in the browser — the card should now show the "In Progress" badge.
   - *(Real-time update without reload comes in Phase 9.)*
 
-- [ ] **6. Test replay rejection**
+- [x] **6. Test replay rejection**
   ```bash
   curl -X POST http://localhost:3000/api/webhooks/linear/<orgId> \
     -H "Content-Type: application/json" \
@@ -215,7 +215,7 @@
   ```
   Expected response: `401 stale` or `401 invalid signature`.
 
-- [ ] **7. Test: org with no webhook secret returns 200**
+- [x] **7. Test: org with no webhook secret returns 200**
   ```bash
   curl -X POST http://localhost:3000/api/webhooks/linear/org_NONEXISTENT \
     -H "Content-Type: application/json" \
@@ -223,7 +223,7 @@
   ```
   Expected: `200` (org not configured — silently accepted, no error).
 
-- [ ] **8. Commit**
+- [x] **8. Commit**
   ```bash
   git add src/app/api/webhooks/ src/lib/pusher-server.ts
   git commit -m "feat: Linear webhook handler — per-org HMAC verification, status mapping, Pusher broadcast"
@@ -236,4 +236,4 @@ Webhook path is not E2E tested (requires a live Linear connection). The manual-s
 
 ---
 
-- [ ] **Phase 8 complete** ✓
+- [x] **Phase 8 complete** ✓

@@ -34,7 +34,7 @@ export function LinearSettingsForm({
   hasExistingConfig,
   maskedApiKey,
 }: Props) {
-  const webhookUrl = `${appUrl}/api/webhooks/linear`;
+  const webhookUrl = `${appUrl}/api/webhooks/linear/${orgId}`;
 
   const [apiKeyInput, setApiKeyInput] = useState("");
   const [selectedTeamId, setSelectedTeamId] = useState("");
