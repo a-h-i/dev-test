@@ -1,10 +1,19 @@
 "use client";
 
 import { useState } from "react";
+import { toast } from "sonner";
 import { useOrgChannel } from "@/components/realtime/use-org-channel";
 import { ConnectionPill } from "@/components/realtime/connection-pill";
 import { RequestGrid } from "./request-grid";
 import type { RequestCategory, RequestStatus } from "@/generated/prisma/client";
+
+const STATUS_LABELS: Record<string, string> = {
+  PENDING:     "New",
+  IN_PROGRESS: "In Progress",
+  BLOCKED:     "Blocked",
+  DONE:        "Completed",
+  CANCELLED:   "Cancelled",
+};
 
 type RequestRow = {
   id:               string;
@@ -44,6 +53,7 @@ export function RequestListRealtime({
       });
     },
     onStatus: (e) => {
+      toast.success(`Status updated: ${STATUS_LABELS[e.status] ?? e.status}`);
       setRequests((prev) =>
         prev.map((r) =>
           r.id === e.id ? { ...r, status: e.status as RequestStatus } : r,

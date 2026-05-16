@@ -1,7 +1,7 @@
 import { requireSuperAdmin } from "@/lib/auth";
 import { allTenantsRequests } from "@/lib/admin";
 import { RequestTable } from "@/components/admin/request-table";
-import { startImpersonationAction } from "@/server/actions/impersonation";
+import { ImpersonationButton } from "@/components/admin/impersonation-button";
 
 const KNOWN_ORGS = [
   { id: process.env.SEED_ACME_ORG_ID   ?? "", name: "Acme Inc." },
@@ -33,14 +33,7 @@ export default async function AdminPage() {
         <h1 className="text-lg font-semibold">Admin — All Requests</h1>
         <div className="flex gap-2">
           {KNOWN_ORGS.map((org) => (
-            <form key={org.id} action={startImpersonationAction.bind(null, org.id)}>
-              <button
-                type="submit"
-                className="text-xs px-2.5 py-1 border rounded-md hover:bg-muted transition-colors"
-              >
-                View as {org.name}
-              </button>
-            </form>
+            <ImpersonationButton key={org.id} orgId={org.id} orgName={org.name} />
           ))}
         </div>
       </div>

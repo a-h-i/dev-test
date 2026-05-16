@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import { getPusherClient } from "@/lib/pusher-client";
 
 export type ConnectionStatus =
@@ -33,7 +34,8 @@ export function useOrgChannel(
   },
 ) {
   const [status, setStatus] = useState<ConnectionStatus>("connecting");
-  const handlersRef = useRef(handlers);
+  const handlersRef    = useRef(handlers);
+  const wasConnectedRef = useRef(false);
   handlersRef.current = handlers;
 
   useEffect(() => {
@@ -42,10 +44,12 @@ export function useOrgChannel(
 
     const onStateChange = ({ current }: { current: string }) => {
       if (current === "connected") {
+        wasConnectedRef.current = true;
         setStatus("connected");
       } else if (current === "unavailable") {
         setStatus("unavailable");
       } else if (current === "failed" || current === "disconnected") {
+        if (wasConnectedRef.current) toast.error("Realtime connection lost");
         setStatus("failed");
       } else if (current === "connecting") {
         setStatus(pusher.connection.state === "connected" ? "reconnecting" : "connecting");

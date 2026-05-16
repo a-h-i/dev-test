@@ -30,6 +30,12 @@ export function RequestCard({
 }: Props) {
   const date = new Date(createdAt);
 
+  const day   = date.getDate();
+  const month = date.toLocaleString("en-GB", { month: "long" });
+  const year  = date.getFullYear();
+  const time  = date.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false });
+  const dateLabel = `${day} ${month}, ${year}, ${time}`;
+
   return (
     <article
       className="bg-card border border-border rounded-lg p-4 flex flex-col gap-3
@@ -38,13 +44,7 @@ export function RequestCard({
     >
       {/* Date + avatar */}
       <div className="flex items-center justify-between">
-        <time className="text-xs text-muted-foreground">
-          {date.toLocaleDateString("en-GB", {
-            day: "numeric",
-            month: "long",
-            year: "numeric",
-          })}
-        </time>
+        <time className="text-xs text-muted-foreground">{dateLabel}</time>
         <div className="w-7 h-7 rounded-full bg-muted flex items-center justify-center text-xs font-medium text-muted-foreground">
           ?
         </div>
