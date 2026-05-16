@@ -25,7 +25,7 @@
 | 8 | [Linear Webhook Handler](phases/phase-08-linear-webhook.md) | - [x]  |
 | 9 | [Pusher Real-time](phases/phase-09-pusher-realtime.md) | - [x]  |
 | 10 | [Admin Dashboard](phases/phase-10-admin-dashboard.md) | - [x]  |
-| 11 | [UI Polish & Figma Match](phases/phase-11-ui-polish.md) | - [ ]  |
+| 11 | [UI Polish & Figma Match](phases/phase-11-ui-polish.md) | - [x]  |
 | 12 | [Playwright E2E Tests](phases/phase-12-playwright-e2e.md) | - [ ]  |
 | 13 | [Docker & GitHub Actions CI](phases/phase-13-docker-and-ci.md) | - [ ]  |
 | 14 | [Vercel Deploy](phases/phase-14-deploy.md) | - [ ]  |
