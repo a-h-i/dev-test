@@ -7,7 +7,7 @@
     "build": "prisma generate && prisma migrate deploy && next build",
     "start": "next start",
     "lint": "eslint",
-    "test:e2e": "dotenv -e .env.test -- playwright test"
+    "test:e2e": "dotenv -f .env.test -- playwright test"
   },
   "prisma": {
     "seed": "tsx --env-file=.env.local prisma/seed.ts"
