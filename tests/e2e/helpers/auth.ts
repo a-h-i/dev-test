@@ -5,39 +5,41 @@ type Persona = "acmeMember" | "globexMember" | "superAdmin";
 
 const personas = {
   acmeMember: {
-    email:    process.env.CLERK_E2E_ACME_EMAIL!,
-    password: process.env.CLERK_E2E_ACME_PASSWORD!,
-    orgId:    process.env.CLERK_E2E_ACME_ORG_ID ?? null,
+    email:   process.env.CLERK_E2E_ACME_EMAIL!,
+    orgId:   process.env.CLERK_E2E_ACME_ORG_ID ?? null,
+    landUrl: "/requests",
   },
   globexMember: {
-    email:    process.env.CLERK_E2E_GLOBEX_EMAIL!,
-    password: process.env.CLERK_E2E_GLOBEX_PASSWORD!,
-    orgId:    process.env.CLERK_E2E_GLOBEX_ORG_ID ?? null,
+    email:   process.env.CLERK_E2E_GLOBEX_EMAIL!,
+    orgId:   process.env.CLERK_E2E_GLOBEX_ORG_ID ?? null,
+    landUrl: "/requests",
   },
   superAdmin: {
-    email:    process.env.CLERK_E2E_SUPER_EMAIL!,
-    password: process.env.CLERK_E2E_SUPER_PASSWORD!,
-    orgId:    null,
+    email: process.env.CLERK_E2E_SUPER_EMAIL!,
+    // Added to Acme so Clerk's "require org" gate is satisfied.
+    // The admin dashboard only checks super_admin metadata — the active org is irrelevant.
+    orgId:   process.env.CLERK_E2E_ACME_ORG_ID ?? null,
+    landUrl: "/admin",
   },
 } as const;
 
+type ClerkWindow = { Clerk?: { user?: unknown; setActive: (opts: { organization: string }) => Promise<void> } };
+
 export async function signIn(page: Page, persona: Persona) {
-  const { email, password, orgId } = personas[persona];
+  const { email, orgId, landUrl } = personas[persona];
   await page.goto("/sign-in");
-  await clerk.signIn({
-    page,
-    signInParams: { strategy: "password", identifier: email, password },
-  });
-  // Set the active org via Clerk's client-side API so the session has the
-  // right orgId before we navigate to a protected route.
+  // Use emailAddress so @clerk/testing creates a server-side sign-in token via
+  // the Clerk Backend API. This is more reliable than the password strategy,
+  // which depends on Clerk.client being initialized before it runs.
+  await clerk.signIn({ page, emailAddress: email });
+
   if (orgId) {
-    await page.waitForFunction(() => !!(window as unknown as { Clerk?: { loaded?: boolean } }).Clerk?.loaded);
     await page.evaluate(async (id: string) => {
-      await (window as unknown as { Clerk?: { setActive: (opts: { organization: string }) => Promise<void> } }).Clerk?.setActive({ organization: id });
+      await (window as unknown as ClerkWindow).Clerk?.setActive({ organization: id });
     }, orgId);
   }
-  await page.goto("/requests");
-  await page.waitForURL(/\/requests/);
+  await page.goto(landUrl);
+  await page.waitForURL(new RegExp(landUrl));
 }
 
 export async function signOut(page: Page) {

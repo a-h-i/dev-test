@@ -124,7 +124,7 @@ export function NewRequestSheet({
           )}
 
           {step === 2 && category && (
-            <form action={formAction} className="px-6 py-6 space-y-5">
+            <form action={formAction} className="px-6 py-6 space-y-5" noValidate>
               <input type="hidden" name="category" value={category} />
 
               <div className="space-y-1.5">

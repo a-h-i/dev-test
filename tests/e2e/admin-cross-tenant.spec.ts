@@ -23,7 +23,7 @@ test.describe("Admin dashboard", () => {
     await page.goto("/admin");
 
     // Click the Acme filter tab (OrgFilterTabs renders plain buttons).
-    await page.getByRole("button", { name: "Acme Inc." }).click();
+    await page.getByRole("button", { name: "Acme Inc.", exact: true }).click();
 
     const orgCells = await page.getByTestId("row-org").allTextContents();
     // Every visible row should belong to Acme.

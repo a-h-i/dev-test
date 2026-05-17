@@ -33,5 +33,5 @@ test("validation prevents submitting with empty fields", async ({ page }) => {
   // Try to submit without filling anything.
   await page.getByRole("button", { name: /submit request/i }).click();
   // At least one field-level validation error should appear.
-  await expect(page.getByText(/must be at least/i)).toBeVisible();
+  await expect(page.getByText(/must be at least/i).first()).toBeVisible();
 });

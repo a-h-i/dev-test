@@ -26,7 +26,7 @@ test(
     // Admin opens the dashboard and updates the request status.
     await signIn(adminPage, "superAdmin");
     await adminPage.goto("/admin");
-    await adminPage.getByText(title).waitFor();
+    await adminPage.getByText(title).first().waitFor();
 
     const updateBtn = adminPage
       .getByRole("row", { name: new RegExp(title, "i") })

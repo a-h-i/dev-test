@@ -1,6 +1,5 @@
 import { auth, clerkClient } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
-
 export class AuthError extends Error {
   constructor(message: string, public statusCode: number = 401) {
     super(message);
@@ -34,7 +33,7 @@ export async function requireSuperAdmin() {
   const client = await clerkClient();
   const user = await client.users.getUser(userId);
   if (user.publicMetadata?.super_admin !== true) {
-    throw new AuthError("Super-admin required", 403);
+    redirect("/requests");
   }
   return { userId };
 }
